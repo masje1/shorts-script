@@ -3,7 +3,17 @@
 Five of Harper's own published shorts, the ones he likes (confirmed 2026-11-20). Imitate the **shape**, never the phrases or the facts (the Hottest clouds line is loose physics; `iss-air` is an older cut whose subscribe ending was dropped here and must not be learned). Line lengths and timing are from the captions; spoken pace was faster than the checker's 165 wpm estimate.
 
 What they share:
-- Line 1 is the claim, concrete from the first word: never a scene-setter.
+- Line 1 is the claim, concrete from the first word: never a scene-setter. **Keep it short (10 words or fewer; Harper, 2026-11-20).** Copy the length of `iss-air` ("This is a bottle of water.", 5 words), not its shape: an introduction like that kept 59.4% on the channel. The Voyager (20 words), Astronauts (15) and Hottest (14) hooks are longer than he wants now, so copy their idea, not their length.
+
+How each one did on the channel (stayed to watch / AVP; targets 80% / 100%; checked 2026-12-03):
+
+| Script | Stayed | AVP | What it shows |
+|---|---|---|---|
+| astronauts | 72.4% | 80.9% | an extreme claim holds the swipe |
+| hottest | 68.2% | 97.2% | a myth flip, then a cut-off loop |
+| voyager | 65.7% | 94.8% | an extreme you can picture, then a cut-off loop |
+| iss-air | 59.4% | 62.8% | an introduction hook; the old cut ended on "subscribe" |
+| moon | 45.0% | 77.4% | the body is fine, but the hook ("…but why?") is a mild fact plus a question, one of the channel's worst. Copy the body, never the hook |
 - Line 2 turns it into a question he wants answered; the answer is withheld while the mechanism builds, one step per line.
 - Every number gets an everyday comparison.
 - Things are named plainly and keep that name.

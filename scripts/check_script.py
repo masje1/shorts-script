@@ -48,8 +48,19 @@ YOU = r"\byou(r|'re|'d|'ll|'ve|rself)?\b"
 YEAR = r"^(1[5-9]\d\d|20\d\d)s?$"  # years and decades stay as digits in the house style
 TRAIL_OFF = r"(\.\.\.|…|:)\s*$"
 
+# Channel data, approved 2026-12-03 (30 settled shorts): introduction hooks keep ~59% of viewers past the swipe,
+# extreme-claim and myth-flip hooks ~69-71%; lines that open on a date and bare signpost lines lose viewers
+# three to six times faster than the median line; question endings have the lowest AVP.
+INTRO_HOOK = r"^(this is (a|an|the)\b|these are\b|meet\b|watch\b|look( at)?\b|you'?ve (probably )?seen\b|here (is|are)\b)"
+INTRO_HOOK_MAX_WORDS = 8  # "This is how much the astronauts got paid..." is a claim, not an introduction
+MONTHS = r"(january|february|march|april|may|june|july|august|september|october|november|december)"
+DATE_LINE = (r"^(back )?in (the )?(early |late )?(" + MONTHS + r" )?(1[5-9]\d\d|20\d\d)s?\b"
+             r"|\b" + MONTHS + r" (1[5-9]\d\d|20\d\d)\b")
+BARE_SIGNPOST = r"^(and |but |so,? )?(here['’]?s|here is) (why|how)$|^so,? what is it$|^(but )?first,? you (need|have) to know\b"
+
 MOMENTUM_MAX_WORDS = 80  # longest run of spoken words with no number / question / "but" / teaser
-HOOK_MAX_WORDS = 20  # Harper's hooks run from 6 to ~20 words; above this is a WARN, never a FAIL
+HOOK_AIM_WORDS = 10  # Harper wants line 1 short and punchy ("wtf? how?"), 2026-11-20; was 13/20 words
+HOOK_MAX_WORDS = 12  # above this is a WARN, never a FAIL (two older approved hooks are longer)
 
 
 def spoken_words(tok):
@@ -204,8 +215,11 @@ def check(script, target=None, engine=None):
     hook = ' '.join(t for l, t in lines if l == 'HOOK') or re.split(r'(?<=[.?!])\s+', texts[0])[0]
     hw = sum(spoken_words(t) for t in hook.split())
     add('H6', not re.search(BANNED_OPENERS, ' '.join(texts[:2]).lower()), 'no greeting / intro phrase in the opening', 'FAIL')
-    add('H2', hw <= HOOK_MAX_WORDS, f'hook is {hw} words, ~{hw / PACE_WPM * 60:.1f} s (aim ~13, warn above {HOOK_MAX_WORDS})', 'WARN')
+    add('H2', hw <= HOOK_MAX_WORDS, f'hook is {hw} words, ~{hw / PACE_WPM * 60:.1f} s (aim {HOOK_AIM_WORDS} or fewer, warn above {HOOK_MAX_WORDS}); short and punchy, "wtf? how?"', 'WARN')
     add('H4', '?' in hook or bool(re.search(EXTREME, hook.lower())), 'hook is a question or an extreme claim', 'TIP')
+    intro = (bool(re.match(INTRO_HOOK, hook.lower().strip())) and hw <= INTRO_HOOK_MAX_WORDS) or hw <= 2
+    add('H7', not intro, 'line 1 is a claim (an extreme fact or a myth flip), not an introduction'
+        + (f' — "{hook}" introduces; say what is extreme about it instead' if intro else ''), 'WARN')
     early = ' '.join(t for t, s0 in zip(texts[1:], starts[1:]) if s0 < 40).lower()
     add('O1', '?' in early or bool(re.search(LOOP_PHRASES + r'|\bimagine\b', early)),
         'bets or an open loop in the first ~40 words after the hook', 'TIP')
@@ -244,6 +258,7 @@ def check(script, target=None, engine=None):
         msg = 'ends on a loop back into line 1 (read the last line + line 1 together to check the seam)'
     add('C1', loops and not is_cta, msg, 'WARN')
     add('C4', not is_cta and not re.search(BANNED_ANY, low), 'no recap, no CTA, no "like, comment & subscribe", no outro', 'FAIL')
+    add('C2', not texts[-1].rstrip().endswith('?'), 'no closing question (question endings have the lowest AVP)', 'WARN')
 
     # Language
     add('W1', st.median(slen) <= 15 and max(slen) <= 35,
@@ -267,6 +282,12 @@ def check(script, target=None, engine=None):
     n_sign = count_signposts(low)
     add('Q1', n_sign < SIGNPOST_WARN_AT,
         f'{n_sign} signpost phrase(s) ("here\'s the…", "let me explain"…); aim for at most 2, each leading into real content', 'WARN')
+    bare = [i for i, t in enumerate(texts) if re.search(BARE_SIGNPOST, t.lower().strip(' .?!…'))]
+    add('Q4', not bare, 'no bare signpost line ("Here\'s why.", "So, what is it?", "But first, you need to know…")'
+        + (f' — lines {", ".join(str(i + 1) for i in bare)}' if bare else ''), 'WARN')
+    dated = [i for i, t in enumerate(texts) if re.search(DATE_LINE, t.lower())]
+    add('D1', not dated, 'no background line that opens on a date ("In 1859, …", "landed in February 2021")'
+        + (f' — lines {", ".join(str(i + 1) for i in dated)}; make it a consequence or cut it' if dated else ''), 'WARN')
     rep = repeated_openers(texts)
     add('Q2', not rep, 'no two lines in a row start with the same And/So/But/Because'
         + (f' — lines {", ".join(str(i + 1) for i in rep)}' if rep else ''), 'WARN')

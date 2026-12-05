@@ -1,6 +1,6 @@
 # shorts-script
 
-A Claude skill that writes, checks and rewrites YouTube Shorts scripts for one specific voice: the "harper." space and science channel. A script is 34-42 s of spoken lines, told so a ten-year-old follows it. It opens on a concrete claim, asks the question the viewer wants answered, builds the answer one step per line, gives every number an everyday comparison, and ends on a reframe.
+A Claude skill that writes, checks and rewrites YouTube Shorts scripts for one specific voice: the "harper." space and science channel. A script is 34-42 s of spoken lines, told so a ten-year-old follows it. It opens on a short, punchy claim (10 words or fewer, so the viewer thinks "wtf? how?"), asks the question the viewer wants answered, builds the answer one step per line, gives every number an everyday comparison, and ends on a reframe.
 
 The taste is the point, not a setting: `references/approved/` holds five of the channel's own shorts, `references/approved/notes.md` says why each works, and `references/rejected.md` lists what the author threw out and why.
 
@@ -46,7 +46,7 @@ python scripts/check_script.py Script.txt --target 45 [--summary] [--json]
 
 ## Layout
 ```
-SKILL.md                  the workflow and eight rules
+SKILL.md                  the workflow and nine rules
 references/approved/      five approved scripts + notes.md
 references/rejected.md    what was thrown out, and why
 references/rules.md       what each checker rule ID means

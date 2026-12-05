@@ -42,11 +42,12 @@ def words(n):
 
 
 class Calibration(unittest.TestCase):
-    def test_hook_over_20_words_is_warn_not_fail(self):
-        self.assertEqual(row(script_of(words(21), 'Next.'), 'H2')['status'], 'WARN')
+    def test_hook_over_12_words_is_warn_not_fail(self):
+        self.assertEqual(row(script_of(words(13), 'Next.'), 'H2')['status'], 'WARN')
+        self.assertEqual(row(script_of(words(40), 'Next.'), 'H2')['status'], 'WARN')
 
-    def test_hook_of_20_words_passes(self):
-        self.assertEqual(row(script_of(words(20), 'Next.'), 'H2')['status'], 'PASS')
+    def test_hook_of_12_words_passes(self):
+        self.assertEqual(row(script_of(words(12), 'Next.'), 'H2')['status'], 'PASS')
 
     def test_no_loop_is_warn(self):
         self.assertEqual(row(script_of('Hook line.', 'And that is why.'), 'C1')['status'], 'WARN')
@@ -58,6 +59,57 @@ class Calibration(unittest.TestCase):
         s = script_of('Hook line.', 'Middle.', 'If you want to see more, subscribe.')
         self.assertEqual(row(s, 'C4')['status'], 'FAIL')
         self.assertNotEqual(row(s, 'C1')['status'], 'PASS')
+
+
+class ChannelData(unittest.TestCase):
+    """Rules approved 2026-12-03 from the channel's results (30 settled shorts)."""
+
+    def test_introduction_hooks_warn(self):
+        for hook in ('This is a radio signal.', 'Meet Draugr.', 'Watch closely.', '16.',
+                     "You've probably seen these before.", 'These are real stars.'):
+            with self.subTest(hook=hook):
+                self.assertEqual(row(script_of(hook, 'Next.'), 'H7')['status'], 'WARN')
+
+    def test_claim_hooks_pass_h7(self):
+        for hook in ('There is a 20 km cliff on one of Uranus\'s moons.', 'This planet will never see light again.',
+                     'Black holes are actually less dangerous than you think.', 'Pluto is tiny.',
+                     'This is how much the Artemis two astronauts got paid to fly around the moon.'):
+            with self.subTest(hook=hook):
+                self.assertEqual(row(script_of(hook, 'Next.'), 'H7')['status'], 'PASS')
+
+    def test_date_lines_warn(self):
+        for line in ('In 1859, the Carrington Event was the strongest solar storm ever recorded.',
+                     "In 1977, Ohio's Big Ear radio telescope picked it up.",
+                     'Perseverance landed in Jezero Crater in February 2021.', 'Back in 2013, it was found.'):
+            with self.subTest(line=line):
+                self.assertEqual(row(script_of('Hook line.', line, 'End.'), 'D1')['status'], 'WARN')
+
+    def test_years_inside_a_consequence_pass_d1(self):
+        for line in ('And in 1997, one set a space station on fire.', 'We lose contact sometime in the 2030s.',
+                     'Only ten people were picked for the 2025 astronaut class.'):
+            with self.subTest(line=line):
+                self.assertEqual(row(script_of('Hook line.', line, 'End.'), 'D1')['status'], 'PASS')
+
+    def test_bare_signpost_lines_warn(self):
+        for line in ("Here's why.", 'So, what is it?', 'But first, you need to know how they are formed.'):
+            with self.subTest(line=line):
+                self.assertEqual(row(script_of('Hook line.', line, 'End.'), 'Q4')['status'], 'WARN')
+
+    def test_pivot_signposts_pass_q4(self):
+        for line in ("But here's the part most people don't know about Venus.", 'Let me explain.',
+                     'But there is a catch.'):
+            with self.subTest(line=line):
+                self.assertEqual(row(script_of('Hook line.', line, 'End.'), 'Q4')['status'], 'PASS')
+
+    def test_question_ending_warns(self):
+        self.assertEqual(row(script_of('Hook line.', 'So, do you think it is proof of aliens?'), 'C2')['status'], 'WARN')
+        self.assertEqual(row(script_of('Hook line.', 'And it is already so far away that…'), 'C2')['status'], 'PASS')
+
+    def test_new_rules_never_fail_approved_scripts(self):
+        for path in APPROVED:
+            for rule in ('H7', 'D1', 'Q4', 'C2'):
+                with self.subTest(script=os.path.basename(path), rule=rule):
+                    self.assertNotEqual(row(load(path), rule)['status'], 'FAIL')
 
 
 class Budget(unittest.TestCase):
@@ -218,11 +270,13 @@ class ApprovedScripts(unittest.TestCase):
     # WARN rule IDs the checker gives each approved script today. If a checker change makes a script of
     # Harper's warn on something new, this fails so the change is noticed (and the rule re-judged).
     WARN_BASELINE = {
-        'astronauts.txt': [],
-        'hottest.txt': ['E13'],
-        'iss-air.txt': ['C1'],
+        # H2: the older, longer hooks (15, 14 and 20 spoken words) warn since the 2026-11-20 short-hook rule
+        'astronauts.txt': ['H2'],
+        'hottest.txt': ['E13', 'H2'],
+        # H7 (2026-12-03): "This is a bottle of water." is an introduction hook; on the channel it kept 59.4%
+        'iss-air.txt': ['C1', 'H7'],
         'moon.txt': ['C1', 'E13', 'T2'],
-        'voyager.txt': [],
+        'voyager.txt': ['H2'],
     }
 
     def test_approved_scripts_exist(self):

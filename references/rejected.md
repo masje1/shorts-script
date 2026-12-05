@@ -30,3 +30,8 @@ Colon fragments, wordplay hooks, the answer given away early, lines written to s
 
 ## 8. The ten-year-old test
 Explained to a ten-year-old, told as a story: each line follows from the last, a new thing in every line, the explaining itself keeps them watching. If a line needs a term the viewer hasn't met, say what it is in the same breath or cut it.
+
+## 9. A long hook
+Harper (2026-11-20): the hooks are too long. Line 1 must be short and punchy, so the viewer thinks "wtf? how?" or "really?". Ten words or fewer, one idea, no "but" clause; the explaining goes to line 2 and later. Illustrative:
+> *Mercury is the closest planet to the sun, but it's not the hottest one.* (too long, two ideas) → *The hottest planet isn't the closest one.*
+> *If you shined a laser straight at Voyager 1, it would take it one full day just to reach it.* (20 spoken words) → *A laser needs a full day to reach Voyager 1.*
